@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ហ្គេមសំណួរចម្លើយ ៤០ សំណួរ</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+body{font-family:'Battambang','Khmer OS Battambang',Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0f172a;color:#f8fafc;padding:15px;box-sizing:border-box}
+.quiz-container{background:#1e293b;width:100%;max-width:550px;padding:25px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.4);border:2px solid #38bdf8}
+h1{text-align:center;font-size:22px;color:#38bdf8;margin-top:0}
+.header-info{display:flex;justify-content:space-between;margin-bottom:15px;font-size:16px;color:#cbd5e1;border-bottom:1px solid #334155;padding-bottom:10px}
+.progress-bar{width:100%;height:8px;background:#334155;border-radius:4px;margin-bottom:20px;overflow:hidden}
+#progress-fill{height:100%;width:0%;background:#38bdf8;transition:width .3s ease}
+#question-text{font-size:19px;margin-bottom:20px;line-height:1.6;font-weight:700}
+.options-list{display:flex;flex-direction:column;gap:12px}
+.option-btn{padding:12px 16px;font-size:16px;font-family:inherit;text-align:left;background:#334155;color:#fff;border:2px solid transparent;border-radius:10px;cursor:pointer;transition:.2s}
+.option-btn:hover:not(:disabled){background:#475569;border-color:#38bdf8}
+.option-btn.correct{background:#10b981;border-color:#059669}
+.option-btn.wrong{background:#ef4444;border-color:#dc2626}
+.option-btn:disabled{cursor:default}
+#next-btn,#restart-btn{margin-top:20px;width:100%;padding:12px;font-size:18px;font-family:inherit;font-weight:700;background:#38bdf8;color:#0f172a;border:none;border-radius:10px;cursor:pointer;display:none}
+#next-btn:hover,#restart-btn:hover{background:#0284c7;color:#fff}
+#result-box{text-align:center;display:none}
+#result-box h2{font-size:26px;color:#10b981}
+#final-score{font-size:22px;margin:15px 0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="quiz-container">
+<h1>ហ្គេមសំណួរចំណេះដឹងទូទៅ (៤០ សំណួរ)</h1>
+<div id="quiz-box">
+<div class="header-info"><span id="question-number">សំណួរទី 1/40</span><span>ពិន្ទុ: <strong id="score">0</strong></span></div>
+<div class="progress-bar"><div id="progress-fill"></div></div>
+<div id="question-text">សំណួរនឹងបង្ហាញនៅទីនេះ...</div>
+<div class="options-list" id="options-container"></div>
+<button id="next-btn" onclick="nextQuestion()">សំណួរបន្ទាប់</button>
+</div>
+<div id="result-box">
+<h2>បញ្ចប់ការលេង!</h2>
+<p id="final-score"></p>
+<p id="feedback-text"></p>
+<button id="restart-btn" style="display:block" onclick="startQuiz()">លេងម្តងទៀត</button>
+</div>
+</div>
+<script>
+const allQuestions = [
+{q:"តើប្រាសាទអង្គរវត្តស្ថិតនៅក្នុងខេត្តណានៃប្រទេសកម្ពុជា?",o:["ខេត្តសៀមរាប","ខេត្តបាត់ដំបង","ខេត្តកំពង់ធំ","ខេត្តព្រះវិហារ"],a:0},
+{q:"តើបុណ្យឯករាជ្យជាតិរបស់កម្ពុជាប្រារព្ធឡើងនៅថ្ងៃទីប៉ុន្មាន?",o:["៧ មករា","៩ វិច្ឆិកា","២៤ កញ្ញា","២៣ តុលា"],a:1},
+{q:"តើប្រទេសកម្ពុជាមានខេត្ត និងរាជធានីសរុបចំនួនប៉ុន្មាន?",o:["២៣ ខេត្ត-រាជធានី","២៤ ខេត្ត-រាជធានី","២៥ ខេត្ត-រាជធានី","២៦ ខេត្ត-រាជធានី"],a:2},
+{q:"តើបឹងទឹកសាបដែលធំជាងគេនៅតំបន់អាស៊ីអាគ្នេយ៍គឺជាបឹងអ្វី?",o:["បឹងយក្សឡោម","បឹងទន្លេសាប","បឹងកក់","បឹងតាមោក"],a:1},
+{q:"តើភ្នំណាដែលខ្ពស់ជាងគេនៅក្នុងប្រទេសកម្ពុជា?",o:["ភ្នំឱរ៉ាល់","ភ្នំបូកគោ","ភ្នំគូលែន","ភ្នំសំពៅ"],a:0},
+{q:"តើផ្កាអ្វីដែលត្រូវបានកំណត់ជាផ្កាតំណាងជាតិរបស់ប្រទេសកម្ពុជា?",o:["ផ្កាឈូក","ផ្កាម្លិះ","ផ្ការំដួល","ផ្កាចំប៉ា"],a:2},
+{q:"តើរូបិយប័ណ្ណផ្លូវការរបស់ប្រទេសកម្ពុជាមានឈ្មោះអ្វី?",o:["បាត","រៀល","ដុង","គីប"],a:1},
+{q:"តើខេត្តណាដែលមានផ្ទៃដីធំជាងគេនៅប្រទេសកម្ពុជា?",o:["ខេត្តមណ្ឌលគិរី","ខេត្តរតនគិរី","ខេត្តព្រះវិហារ","ខេត្តស្ទឹងត្រែង"],a:0},
+{q:"តើប្រាសាទអង្គរវត្តត្រូវបានកសាងឡើងក្នុងរជ្ជកាលព្រះបាទអង្គណា?",o:["ព្រះបាទជ័យវរ្ម័នទី៧","ព្រះបាទសូរ្យវរ្ម័នទី២","ព្រះបាទយសោវរ្ម័នទី១","ព្រះបាទអង្គឌួង"],a:1},
+{q:"តើប្រាសាទបាយ័នត្រូវបានកសាងឡើងដោយព្រះមហាក្សត្រអង្គណា?",o:["ព្រះបាទជ័យវរ្ម័នទី៧","ព្រះបាទសូរ្យវរ្ម័នទី២","ព្រះបាទឥន្ទ្រវរ្ម័នទី១","ព្រះបាទនរោត្តម"],a:0},
+{q:"តើទន្លេណាដែលវែងជាងគេនៅលើពិភពលោក?",o:["ទន្លេមេគង្គ","ទន្លេអាម៉ាហ្សូន","ទន្លេនីល (Nile)","ទន្លេយ៉ង់សេ"],a:2},
+{q:"តើទ្វីបណាដែលមានផ្ទៃដីធំជាងគេនៅលើពិភពលោក?",o:["ទ្វីបអាហ្វ្រិក","ទ្វីបអឺរ៉ុប","ទ្វីបអាមេរិកខាងជើង","ទ្វីបអាស៊ី"],a:3},
+{q:"តើមហាសមុទ្រណាដែលធំជាងគេ និងជ្រៅជាងគេលើពិភពលោក?",o:["មហាសមុទ្រអាត្លង់ទិក","មហាសមុទ្រឥណ្ឌា","មហាសមុទ្រប៉ាស៊ីហ្វិក","មហាសមុទ្រអាកទិក"],a:2},
+{q:"តើភ្នំណាដែលខ្ពស់ជាងគេបំផុតនៅលើពិភពលោក?",o:["ភ្នំហ្វូជី","ភ្នំអេវឺរេស (Everest)","ភ្នំគីលីម៉ាន់ចារ៉ូ","ភ្នំអាល់"],a:1},
+{q:"តើប្រទេសណាដែលមានផ្ទៃដីធំជាងគេបំផុតនៅលើពិភពលោក?",o:["ចិន","សហរដ្ឋអាមេរិក","កាណាដា","រុស្ស៊ី"],a:3},
+{q:"តើទីក្រុងតូក្យូ (Tokyo) ជារដ្ឋធានីរបស់ប្រទេសណា?",o:["កូរ៉េខាងត្បូង","ជប៉ុន","ចិន","តៃវ៉ាន់"],a:1},
+{q:"តើវាលខ្សាច់ណាដែលធំជាងគេនៅលើពិភពលោក (វាលខ្សាច់ក្តៅ)?",o:["វាលខ្សាច់ហ្គោប៊ី","វាលខ្សាច់សាហារ៉ា (Sahara)","វាលខ្សាច់អារ៉ាប់","វាលខ្សាច់កាឡាហារី"],a:1},
+{q:"តើប៉ម Eiffel (Eiffel Tower) ស្ថិតនៅក្នុងទីក្រុងណា?",o:["ទីក្រុងឡុងដ៍","ទីក្រុងរ៉ូម","ទីក្រុងប៉ារីស","ទីក្រុងប៊ែរឡាំង"],a:2},
+{q:"តើប្រទេសណាដែលត្រូវបានគេស្គាល់ថាជា 'ទឹកដីនៃព្រះអាទិត្យរះ'?",o:["ថៃ","ជប៉ុន","កូរ៉េ","វៀតណាម"],a:1},
+{q:"តើរដ្ឋធានីរបស់ប្រទេសអូស្ត្រាលីមានឈ្មោះអ្វី?",o:["ស៊ីដនី (Sydney)","មែលប៊ន (Melbourne)","កង់បេរ៉ា (Canberra)","ភើዝ (Perth)"],a:2},
+{q:"តើភពណាដែលនៅជិតព្រះអាទិត្យជាងគេ?",o:["ភពផែនដី","ភពអង្គារ","ភពសុក្រ","ភពពុធ"],a:3},
+{q:"តើរុក្ខជាតិត្រូវការឧស្ម័នអ្វីដើម្បីធ្វើរស្មីសំយោគ?",o:["អុកស៊ីសែន (O2)","អាសូត (N2)","កាបូនឌីអុកស៊ីត (CO2)","អ៊ីដ្រូសែន (H2)"],a:2},
+{q:"តើសត្វអ្វីដែលរត់លឿនជាងគេនៅលើដីគោក?",o:["សត្វតោ","សត្វខ្លារខិន (Cheetah)","សត្វសេះ","សត្វក្តាន់"],a:1},
+{q:"តើទឹកសុទ្ធពុះនៅសីតុណ្ហភាពប៉ុន្មានអង្សាសេ?",o:["៥០ អង្សាសេ","៨០ អង្សាសេ","១០០ អង្សាសេ","១២០ អង្សាសេ"],a:2},
+{q:"តើភពណាដែលធំជាងគេនៅក្នុងប្រព័ន្ធព្រះអាទិត្យ?",o:["ភពសៅរ៍","ភពព្រហស្បតិ៍ (Jupiter)","ភពអ៊ុយរ៉ានុស","ភពណិបទូន"],a:1},
+{q:"តើសរីរាង្គណារបស់មនុស្សដែលមានតួនាទីបូមឈាមទៅចិញ្ចឹមរាងកាយ?",o:["សួត","ថ្លើម","បេះដូង","តម្រងនោម"],a:2},
+{q:"តើនិមិត្តសញ្ញាគីមីរបស់ទឹកគឺជាអ្វី?",o:["CO2","H2O","O2","NaCl"],a:1},
+{q:"តើពន្លឺព្រះអាទិត្យផ្តល់វីតាមីនអ្វីដល់ស្បែកមនុស្ស?",o:["វីតាមីន A","វីតាមីន B","វីតាមីន C","វីតាមីន D"],a:3},
+{q:"តើសត្វអ្វីដែលធំជាងគេបំផុតនៅលើភពផែនដី?",o:["ដំរីអាហ្វ្រិក","ត្រីបាឡែនខៀវ (Blue Whale)","ត្រីឆ្លាមបាឡែន","សត្វកវែង"],a:1},
+{q:"តើមនុស្សពេញវ័យធម្មតាមានធ្មេញសរុបចំនួនប៉ុន្មាន?",o:["២៨ ធ្មេញ","៣០ ធ្មេញ","៣២ ធ្មេញ","៣៦ ធ្មេញ"],a:2},
+{q:"តើ HTML ជាអក្សរកាត់នៃពាក្យអ្វី?",o:["Hyper Text Markup Language","High Tech Modern Language","Hyperlink and Text Management","Home Tool Markup Language"],a:0},
+{q:"តើភាសាកុំព្យូទ័រមួយណាដែលប្រើសម្រាប់តុបតែងពណ៌ និងរូបរាងគេហទំព័រ?",o:["HTML","CSS","Python","C++"],a:1},
+{q:"តើ 1 Byte ស្មើនឹងប៉ុន្មាន Bits?",o:["4 Bits","8 Bits","16 Bits","32 Bits"],a:1},
+{q:"តើ CPU នៅក្នុងកុំព្យូទ័រជាអក្សរកាត់នៃពាក្យអ្វី?",o:["Central Processing Unit","Computer Personal Unit","Central Power Unit","Control Processing Unit"],a:0},
+{q:"តើក្រុមហ៊ុនណាជាអ្នកបង្កើតប្រព័ន្ធប្រតិបត្តិការ Windows?",o:["Apple","Google","Microsoft","IBM"],a:2},
+{q:"តើគ្រាប់ចុចផ្លូវកាត់ (Shortcut) អ្វីប្រើសម្រាប់ចម្លង (Copy) លើកុំព្យូទ័រ Windows?",o:["Ctrl + V","Ctrl + X","Ctrl + C","Ctrl + Z"],a:2},
+{q:"តើ 1 Kilobyte (KB) ស្មើនឹងប៉ុន្មាន Bytes តាមប្រព័ន្ធកុំព្យូទ័រ?",o:["1000 Bytes","1024 Bytes","512 Bytes","2048 Bytes"],a:1},
+{q:"តើនរណាជាស្ថាបនិកក្រុមហ៊ុន Facebook (Meta)?",o:["Elon Musk","Bill Gates","Mark Zuckerberg","Steve Jobs"],a:2},
+{q:"តើ WWW នៅក្នុងអាសយដ្ឋានគេហទំព័រមានន័យដូចម្តេច?",o:["World Wide Web","World Web Wide","Wide World Web","Web World Wide"],a:0},
+{q:"តើកីឡាបាល់ទាត់ពិភពលោក (FIFA World Cup) ប្រារព្ធឡើងរៀងរាល់ប៉ុន្មានឆ្នាំម្តង?",o:["២ ឆ្នាំម្តង","៣ ឆ្នាំម្តង","៤ ឆ្នាំម្តង","៥ ឆ្នាំម្តង"],a:2}
+];
+let questions = [], idx = 0, score = 0;
+const qNumEl = document.getElementById("question-number"), scoreEl = document.getElementById("score"), pFill = document.getElementById("progress-fill"), qTextEl = document.getElementById("question-text"), optBox = document.getElementById("options-container"), nextBtn = document.getElementById("next-btn"), qBox = document.getElementById("quiz-box"), rBox = document.getElementById("result-box"), fScoreEl = document.getElementById("final-score"), fbEl = document.getElementById("feedback-text");
+function startQuiz(){questions=[...allQuestions].sort(()=>Math.random()-.5);idx=0;score=0;scoreEl.textContent=score;qBox.style.display="block";rBox.style.display="none";showQuestion()}
+function showQuestion(){nextBtn.style.display="none";optBox.innerHTML="";const cur=questions[idx];qNumEl.textContent=`សំណួរទី ${idx+1}/${questions.length}`;pFill.style.width=`${(idx/questions.length)*100}%`;qTextEl.textContent=cur.q;cur.o.forEach((opt,i)=>{const b=document.createElement("button");b.textContent=opt;b.classList.add("option-btn");b.onclick=()=>selectAnswer(i,b);optBox.appendChild(b)})}
+function selectAnswer(sel,btn){const cor=questions[idx].a,btns=optBox.querySelectorAll(".option-btn");btns.forEach(b=>b.disabled=true);if(sel===cor){btn.classList.add("correct");score++;scoreEl.textContent=score}else{btn.classList.add("wrong");btns[cor].classList.add("correct")}pFill.style.width=`${((idx+1)/questions.length)*100}%`;nextBtn.style.display="block"}
+function nextQuestion(){idx++;if(idx<questions.length)showQuestion();else showResults()}
+function showResults(){qBox.style.display="none";rBox.style.display="block";fScoreEl.textContent=`អ្នកទទួលបាន ${score} ពិន្ទុ ក្នុងចំណោម ${questions.length} សំណួរ`;const pct=(score/questions.length)*100;fbEl.textContent=pct===100?"អស្ចារ្យណាស់! អ្នកឆ្លើយត្រូវទាំងអស់ ១០០%!":pct>=80?"ពូកែណាស់! ចំណេះដឹងទូទៅរបស់អ្នកពិតជាទូលំទូលាយ។":pct>=50?"ល្អបង្គួរ! ព្យាយាមបន្តទៀត។":"សូមព្យាយាមលេងម្តងទៀតដើម្បីទទួលបានពិន្ទុខ្ពស់ជាងនេះ!"}
+startQuiz();
+</script>
+</body>
+</html>
